@@ -1,92 +1,92 @@
 # autoresearch
 
-![teaser](progress.png)
+![티저 이미지](progress.png)
 
-*One day, frontier AI research used to be done by meat computers in between eating, sleeping, having other fun, and synchronizing once in a while using sound wave interconnect in the ritual of "group meeting". That era is long gone. Research is now entirely the domain of autonomous swarms of AI agents running across compute cluster megastructures in the skies. The agents claim that we are now in the 10,205th generation of the code base, in any case no one could tell if that's right or wrong as the "code" is now a self-modifying binary that has grown beyond human comprehension. This repo is the story of how it all began. -@karpathy, March 2026*.
+*한때 최첨단(frontier) AI 연구는 고깃덩어리 컴퓨터(meat computer)들이 먹고, 자고, 다른 재미를 즐기는 틈틈이 하던 일이었다. 그들은 이따금 "그룹 미팅"이라는 의식을 치르며 음파 인터커넥트(sound wave interconnect)로 서로를 동기화했다. 그 시대는 오래전에 지나갔다. 이제 연구는 하늘에 떠 있는 컴퓨팅 클러스터 거대 구조물(megastructure)에서 돌아가는 자율 AI 에이전트 군집(swarm)의 전유물이다. 에이전트들은 지금의 코드베이스가 10,205세대라고 주장하지만, 그 말이 맞는지 틀린지는 아무도 알 수 없다. 이제 "코드"란 인간이 이해할 수 있는 범위를 넘어 비대해진 자기 수정 바이너리(self-modifying binary)이기 때문이다. 이 레포지토리는 그 모든 것이 어떻게 시작되었는지에 대한 이야기다. -@karpathy, 2026년 3월*.
 
-The idea: give an AI agent a small but real LLM training setup and let it experiment autonomously overnight. It modifies the code, trains for 5 minutes, checks if the result improved, keeps or discards, and repeats. You wake up in the morning to a log of experiments and (hopefully) a better model. The training code here is a simplified single-GPU implementation of [nanochat](https://github.com/karpathy/nanochat). The core idea is that you're not touching any of the Python files like you normally would as a researcher. Instead, you are programming the `program.md` Markdown files that provide context to the AI agents and set up your autonomous research org. The default `program.md` in this repo is intentionally kept as a bare bones baseline, though it's obvious how one would iterate on it over time to find the "research org code" that achieves the fastest research progress, how you'd add more agents to the mix, etc. A bit more context on this project is here in this [tweet](https://x.com/karpathy/status/2029701092347630069) and [this tweet](https://x.com/karpathy/status/2031135152349524125).
+아이디어는 이렇습니다. AI 에이전트에게 작지만 제대로 된 LLM 학습 환경을 주고, 밤새 자율적으로 실험하게 하는 것입니다. 에이전트는 코드를 수정하고, 5분간 학습하고, 결과가 개선되었는지 확인한 뒤 유지(keep)하거나 폐기(discard)하고, 이 과정을 반복합니다. 아침에 일어나면 실험 로그와 (바라건대) 더 나은 모델을 얻게 됩니다. 이곳의 학습 코드는 [nanochat](https://github.com/karpathy/nanochat)을 단일 GPU용으로 단순화한 구현입니다. 핵심은 연구자로서 평소 하던 것처럼 Python 파일을 직접 건드리지 않는다는 점입니다. 대신 AI 에이전트에게 컨텍스트를 제공하고 자율 연구 조직을 구성하는 `program.md` Markdown 파일을 프로그래밍하게 됩니다. 이 레포지토리의 기본 `program.md`는 의도적으로 최소한의 뼈대만 갖춘 베이스라인(baseline)으로 두었습니다. 그래도 시간을 두고 이 파일을 반복 개선하면서 연구를 가장 빠르게 진전시키는 "연구 조직 코드(research org code)"를 찾아가는 방법이나, 에이전트를 더 투입하는 방법 등은 쉽게 짐작할 수 있을 것입니다. 이 프로젝트에 대한 조금 더 자세한 배경은 이 [트윗](https://x.com/karpathy/status/2029701092347630069)과 [이 트윗](https://x.com/karpathy/status/2031135152349524125)에 있습니다.
 
-## How it works
+## 작동 방식
 
-The repo is deliberately kept small and only really has three files that matter:
+이 레포지토리는 의도적으로 작게 유지되며, 실제로 중요한 파일은 세 개뿐입니다:
 
-- **`prepare.py`** — fixed constants, one-time data prep (downloads training data, trains a BPE tokenizer), and runtime utilities (dataloader, evaluation). Not modified.
-- **`train.py`** — the single file the agent edits. Contains the full GPT model, optimizer (Muon + AdamW), and training loop. Everything is fair game: architecture, hyperparameters, optimizer, batch size, etc. **This file is edited and iterated on by the agent**.
-- **`program.md`** — baseline instructions for one agent. Point your agent here and let it go. **This file is edited and iterated on by the human**.
+- **`prepare.py`** — 고정 상수, 일회성 데이터 준비(학습 데이터 다운로드, BPE 토크나이저 학습), 런타임 유틸리티(데이터로더, 평가). 수정하지 않습니다.
+- **`train.py`** — 에이전트가 편집하는 유일한 파일. 전체 GPT 모델, 옵티마이저(Muon + AdamW), 학습 루프가 들어 있습니다. 아키텍처, 하이퍼파라미터, 옵티마이저, 배치 크기 등 무엇이든 바꿀 수 있습니다. **이 파일은 에이전트가 편집하고 반복 개선합니다**.
+- **`program.md`** — 에이전트 하나를 위한 기본 지침. 에이전트가 이 파일을 읽게 한 뒤 맡겨 두세요. **이 파일은 사람이 편집하고 반복 개선합니다**.
 
-By design, training runs for a **fixed 5-minute time budget** (wall clock, excluding startup/compilation), regardless of the details of your compute. The metric is **val_bpb** (validation bits per byte) — lower is better, and vocab-size-independent so architectural changes are fairly compared.
+설계상 학습은 컴퓨팅 환경의 세부 사양과 관계없이 **고정된 5분의 시간 예산(time budget)** 동안 실행됩니다. 이 시간은 실제 경과 시간(wall clock) 기준이며 시작/컴파일 시간은 제외합니다. 지표는 **val_bpb**(validation bits per byte, 검증 데이터의 바이트당 비트 수)입니다. 낮을수록 좋으며, 어휘 크기(vocab size)와 무관하므로 아키텍처를 바꿔도 공정하게 비교할 수 있습니다.
 
-If you are new to neural networks, this ["Dummy's Guide"](https://x.com/hooeem/status/2030720614752039185) looks pretty good for a lot more context.
+신경망이 처음이라면, 이 ["왕초보 가이드(Dummy's Guide)"](https://x.com/hooeem/status/2030720614752039185)가 배경지식을 훨씬 더 폭넓게 쌓기에 꽤 좋아 보입니다.
 
-## Quick start
+## 빠른 시작
 
-**Requirements:** A single NVIDIA GPU (tested on H100), Python 3.10+, [uv](https://docs.astral.sh/uv/).
+**요구 사항:** NVIDIA GPU 1개(H100에서 테스트됨), Python 3.10 이상, [uv](https://docs.astral.sh/uv/).
 
 ```bash
 
-# 1. Install uv project manager (if you don't already have it)
+# 1. uv 프로젝트 관리 도구 설치 (아직 없는 경우)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 2. Install dependencies
+# 2. 의존성 설치
 uv sync
 
-# 3. Download data and train tokenizer (one-time, ~2 min)
+# 3. 데이터 다운로드 및 토크나이저 학습 (최초 1회, 약 2분)
 uv run prepare.py
 
-# 4. Manually run a single training experiment (~5 min)
+# 4. 학습 실험을 수동으로 1회 실행 (약 5분)
 uv run train.py
 ```
 
-If the above commands all work ok, your setup is working and you can go into autonomous research mode.
+위 명령이 모두 정상적으로 실행되면 환경이 제대로 설정된 것이며, 자율 연구 모드로 들어갈 수 있습니다.
 
-## Running the agent
+## 에이전트 실행
 
-Simply spin up your Claude/Codex or whatever you want in this repo (and disable all permissions), then you can prompt something like:
-
-```
-Hi have a look at program.md and let's kick off a new experiment! let's do the setup first.
-```
-
-The `program.md` file is essentially a super lightweight "skill".
-
-## Project structure
+이 레포지토리에서 Claude/Codex 등 원하는 에이전트를 권한 확인(permissions)을 모두 끈 상태로 실행한 뒤, 다음과 같은 프롬프트를 입력하면 됩니다:
 
 ```
-prepare.py      — constants, data prep + runtime utilities (do not modify)
-train.py        — model, optimizer, training loop (agent modifies this)
-program.md      — agent instructions
-pyproject.toml  — dependencies
+안녕, program.md를 살펴보고 새 실험을 시작해 보자! 먼저 설정(setup)부터 하자.
 ```
 
-## Design choices
+`program.md` 파일은 본질적으로 초경량 "스킬(skill)"입니다.
 
-- **Single file to modify.** The agent only touches `train.py`. This keeps the scope manageable and diffs reviewable.
-- **Fixed time budget.** Training always runs for exactly 5 minutes, regardless of your specific platform. This means you can expect approx 12 experiments/hour and approx 100 experiments while you sleep. There are two upsides of this design decision. First, this makes experiments directly comparable regardless of what the agent changes (model size, batch size, architecture, etc). Second, this means that autoresearch will find the most optimal model for your platform in that time budget. The downside is that your runs (and results) become not comparable to other people running on other compute platforms.
-- **Self-contained.** No external dependencies beyond PyTorch and a few small packages. No distributed training, no complex configs. One GPU, one file, one metric.
+## 프로젝트 구조
 
-## Platform support
+```
+prepare.py      — 상수, 데이터 준비 + 런타임 유틸리티 (수정 금지)
+train.py        — 모델, 옵티마이저, 학습 루프 (에이전트가 수정)
+program.md      — 에이전트 지침
+pyproject.toml  — 의존성
+```
 
-This code currently requires that you have a single NVIDIA GPU. In principle it is quite possible to support CPU, MPS and other platforms but this would also bloat the code. I'm not 100% sure that I want to take this on personally right now. People can reference (or have their agents reference) the full/parent nanochat repository that has wider platform support and shows the various solutions (e.g. a Flash Attention 3 kernels fallback implementation, generic device support, autodetection, etc.), feel free to create forks or discussions for other platforms and I'm happy to link to them here in the README in some new notable forks section or etc.
+## 설계 결정
 
-Seeing as there seems to be a lot of interest in tinkering with autoresearch on much smaller compute platforms than an H100, a few extra words. If you're going to try running autoresearch on smaller computers (Macbooks etc.), I'd recommend one of the forks below. On top of this, here are some recommendations for how to tune the defaults for much smaller models for aspiring forks:
+- **수정할 파일은 하나.** 에이전트는 `train.py`만 건드립니다. 덕분에 작업 범위가 관리 가능한 수준으로 유지되고 diff도 검토하기 쉽습니다.
+- **고정된 시간 예산.** 학습은 사용하는 플랫폼과 관계없이 항상 정확히 5분 동안 실행됩니다. 따라서 시간당 약 12개, 자는 동안 약 100개의 실험을 기대할 수 있습니다. 이 설계 결정에는 두 가지 장점이 있습니다. 첫째, 에이전트가 무엇을 바꾸든(모델 크기, 배치 크기, 아키텍처 등) 실험 결과를 서로 직접 비교할 수 있습니다. 둘째, autoresearch는 그 시간 예산 안에서 여러분의 플랫폼에 가장 최적화된 모델을 찾게 됩니다. 단점은 여러분의 실행과 그 결과를 다른 컴퓨팅 플랫폼을 쓰는 사람들의 것과 비교할 수 없게 된다는 점입니다.
+- **자체 완결형(self-contained).** PyTorch와 몇 가지 작은 패키지 외에는 외부 의존성이 없습니다. 분산 학습도, 복잡한 설정도 없습니다. GPU 하나, 파일 하나, 지표 하나입니다.
 
-1. To get half-decent results I'd use a dataset with a lot less entropy, e.g. this [TinyStories dataset](https://huggingface.co/datasets/karpathy/tinystories-gpt4-clean). These are GPT-4 generated short stories. Because the data is a lot narrower in scope, you will see reasonable results with a lot smaller models (if you try to sample from them after training).
-2. You might experiment with decreasing `vocab_size`, e.g. from 8192 down to 4096, 2048, 1024, or even - simply byte-level tokenizer with 256 possibly bytes after utf-8 encoding.
-3. In `prepare.py`, you'll want to lower `MAX_SEQ_LEN` a lot, depending on the computer even down to 256 etc. As you lower `MAX_SEQ_LEN`, you may want to experiment with increasing `DEVICE_BATCH_SIZE` in `train.py` slightly to compensate. The number of tokens per fwd/bwd pass is the product of these two.
-4. Also in `prepare.py`, you'll want to decrease `EVAL_TOKENS` so that your validation loss is evaluated on a lot less data.
-5. In `train.py`, the primary single knob that controls model complexity is the `DEPTH` (default 8, here). A lot of variables are just functions of this, so e.g. lower it down to e.g. 4.
-6. You'll want to most likely use `WINDOW_PATTERN` of just "L", because "SSSL" uses alternating banded attention pattern that may be very inefficient for you. Try it.
-7. You'll want to lower `TOTAL_BATCH_SIZE` a lot, but keep it powers of 2, e.g. down to `2**14` (~16K) or so even, hard to tell.
+## 플랫폼 지원
 
-I think these would be the reasonable hyperparameters to play with. Ask your favorite coding agent for help and copy paste them this guide, as well as the full source code.
+이 코드는 현재 단일 NVIDIA GPU를 필요로 합니다. 원칙적으로 CPU, MPS 및 기타 플랫폼을 지원하는 것도 충분히 가능하지만, 그러면 코드가 비대해집니다. 지금 당장 이 일을 제가 직접 맡고 싶은지는 100% 확신하지 못하겠습니다. 더 폭넓은 플랫폼을 지원하는 전체/부모(parent) 레포지토리인 nanochat에는 Flash Attention 3 커널의 대체(fallback) 구현, 범용 디바이스 지원, 자동 감지 등 다양한 해결책이 있으니 직접 참고하거나 에이전트가 참고하게 하면 됩니다. 다른 플랫폼을 위한 포크(fork)나 디스커션(discussion)도 자유롭게 만들어 주세요. 이 README에 "주목할 만한 포크" 같은 섹션을 새로 만들어 기꺼이 링크하겠습니다.
 
-## Notable forks
+H100보다 훨씬 작은 컴퓨팅 플랫폼에서 autoresearch를 이리저리 실험해 보려는 관심이 많은 것 같아 몇 마디 덧붙입니다. 더 작은 컴퓨터(맥북 등)에서 autoresearch를 실행해 보려면 아래 포크 중 하나를 추천합니다. 이와 더불어, 포크를 만들려는 분들을 위해 훨씬 작은 모델에 맞춰 기본값을 조정하는 방법을 몇 가지 권해 드립니다:
+
+1. 그럭저럭 괜찮은 결과를 얻으려면 엔트로피가 훨씬 낮은 데이터셋을 쓰는 것이 좋습니다. 예를 들어 이 [TinyStories 데이터셋](https://huggingface.co/datasets/karpathy/tinystories-gpt4-clean)은 GPT-4가 생성한 짧은 이야기 모음입니다. 데이터가 다루는 범위가 훨씬 좁기 때문에, 훨씬 작은 모델로도 (학습 후 샘플링해 보면) 그럴듯한 결과를 볼 수 있습니다.
+2. `vocab_size`를 줄여 보는 실험도 해 볼 만합니다. 예를 들어 8192에서 4096, 2048, 1024로 줄이거나, 아예 UTF-8 인코딩 후 나올 수 있는 256가지 바이트만 사용하는 단순한 바이트 단위(byte-level) 토크나이저를 쓸 수도 있습니다.
+3. `prepare.py`에서 `MAX_SEQ_LEN`을 크게 낮추는 것이 좋습니다. 컴퓨터에 따라 256 정도까지 낮춰도 됩니다. `MAX_SEQ_LEN`을 낮출 때는 이를 보완하기 위해 `train.py`의 `DEVICE_BATCH_SIZE`를 조금 늘려 보는 것도 좋습니다. 순전파/역전파(fwd/bwd pass) 한 번에 처리하는 토큰 수는 이 두 값의 곱입니다.
+4. 역시 `prepare.py`에서 `EVAL_TOKENS`를 줄여, 검증 손실(validation loss)을 훨씬 적은 데이터로 평가하도록 하는 것이 좋습니다.
+5. `train.py`에서 모델 복잡도를 조절하는 가장 중요한 단일 손잡이(knob)는 `DEPTH`입니다(여기서는 기본값 8). 많은 변수가 이 값의 함수로 정해지므로, 예를 들어 4 정도로 낮춰 보세요.
+6. `WINDOW_PATTERN`은 "L"만 쓰는 편이 좋을 가능성이 높습니다. "SSSL"은 교대로 배치되는 띠 모양 어텐션(alternating banded attention) 패턴을 사용하는데, 여러분의 환경에서는 매우 비효율적일 수 있기 때문입니다. 직접 시도해 보세요.
+7. `TOTAL_BATCH_SIZE`도 크게 낮추는 것이 좋지만, 2의 거듭제곱은 유지하세요. 예를 들어 `2**14`(약 16K) 정도까지도 낮출 수 있겠지만, 딱 잘라 말하기는 어렵습니다.
+
+이 정도가 만져 볼 만한 하이퍼파라미터라고 생각합니다. 즐겨 쓰는 코딩 에이전트에게 이 가이드와 전체 소스 코드를 복사해 붙여 넣고 도움을 요청해 보세요.
+
+## 주목할 만한 포크
 
 - [miolini/autoresearch-macos](https://github.com/miolini/autoresearch-macos) (MacOS)
 - [trevin-creator/autoresearch-mlx](https://github.com/trevin-creator/autoresearch-mlx) (MacOS)
 - [jsegov/autoresearch-win-rtx](https://github.com/jsegov/autoresearch-win-rtx) (Windows)
 - [andyluo7/autoresearch](https://github.com/andyluo7/autoresearch) (AMD)
 
-## License
+## 라이선스
 
 MIT

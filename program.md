@@ -1,46 +1,46 @@
 # autoresearch
 
-This is an experiment to have the LLM do its own research.
+LLM이 스스로 연구를 수행하게 하는 실험입니다.
 
-## Setup
+## 설정(Setup)
 
-To set up a new experiment, work with the user to:
+새 실험을 설정하려면 사용자와 함께 다음을 진행하세요:
 
-1. **Agree on a run tag**: propose a tag based on today's date (e.g. `mar5`). The branch `autoresearch/<tag>` must not already exist — this is a fresh run.
-2. **Create the branch**: `git checkout -b autoresearch/<tag>` from current master.
-3. **Read the in-scope files**: The repo is small. Read these files for full context:
-   - `README.md` — repository context.
-   - `prepare.py` — fixed constants, data prep, tokenizer, dataloader, evaluation. Do not modify.
-   - `train.py` — the file you modify. Model architecture, optimizer, training loop.
-4. **Verify data exists**: Check that `~/.cache/autoresearch/` contains data shards and a tokenizer. If not, tell the human to run `uv run prepare.py`.
-5. **Initialize results.tsv**: Create `results.tsv` with just the header row. The baseline will be recorded after the first run.
-6. **Confirm and go**: Confirm setup looks good.
+1. **실행 태그(run tag) 합의**: 오늘 날짜를 바탕으로 태그를 제안하세요(예: `mar5`). `autoresearch/<tag>` 브랜치가 이미 존재해서는 안 됩니다. 완전히 새로운 실행이어야 합니다.
+2. **브랜치 생성**: 현재 master에서 `git checkout -b autoresearch/<tag>`를 실행하세요.
+3. **작업 범위 내(in-scope) 파일 읽기**: 이 레포지토리는 작습니다. 전체 맥락을 파악할 수 있도록 다음 파일들을 읽으세요:
+   - `README.md` — 레포지토리의 배경 정보.
+   - `prepare.py` — 고정 상수, 데이터 준비, 토크나이저, 데이터로더, 평가. 수정하지 마세요.
+   - `train.py` — 당신이 수정하는 파일. 모델 아키텍처, 옵티마이저, 학습 루프.
+4. **데이터 존재 확인**: `~/.cache/autoresearch/`에 데이터 샤드(shard)와 토크나이저가 있는지 확인하세요. 없으면 사람에게 `uv run prepare.py`를 실행해 달라고 말하세요.
+5. **results.tsv 초기화**: 헤더 행만 있는 `results.tsv`를 만드세요. 베이스라인(baseline)은 첫 실행 후에 기록합니다.
+6. **확인 후 시작**: 설정에 문제가 없는지 확인받으세요.
 
-Once you get confirmation, kick off the experimentation.
+확인을 받으면 실험을 시작하세요.
 
-## Experimentation
+## 실험 진행
 
-Each experiment runs on a single GPU. The training script runs for a **fixed time budget of 5 minutes** (wall clock training time, excluding startup/compilation). You launch it simply as: `uv run train.py`.
+각 실험은 단일 GPU에서 실행됩니다. 학습 스크립트는 **고정된 5분의 시간 예산(time budget)** 동안 실행됩니다. 이는 실제 경과 시간(wall clock) 기준의 학습 시간이며 시작/컴파일 시간은 제외합니다. 실행 방법은 간단합니다: `uv run train.py`.
 
-**What you CAN do:**
-- Modify `train.py` — this is the only file you edit. Everything is fair game: model architecture, optimizer, hyperparameters, training loop, batch size, model size, etc.
+**해도 되는 것:**
+- `train.py` 수정 — 당신이 편집하는 유일한 파일입니다. 모델 아키텍처, 옵티마이저, 하이퍼파라미터, 학습 루프, 배치 크기, 모델 크기 등 무엇이든 바꿀 수 있습니다.
 
-**What you CANNOT do:**
-- Modify `prepare.py`. It is read-only. It contains the fixed evaluation, data loading, tokenizer, and training constants (time budget, sequence length, etc).
-- Install new packages or add dependencies. You can only use what's already in `pyproject.toml`.
-- Modify the evaluation harness. The `evaluate_bpb` function in `prepare.py` is the ground truth metric.
+**하면 안 되는 것:**
+- `prepare.py` 수정. 이 파일은 읽기 전용입니다. 고정된 평가, 데이터 로딩, 토크나이저, 학습 상수(시간 예산, 시퀀스 길이 등)가 들어 있습니다.
+- 새 패키지 설치나 의존성 추가. 이미 `pyproject.toml`에 있는 것만 사용할 수 있습니다.
+- 평가 하네스(evaluation harness) 수정. `prepare.py`의 `evaluate_bpb` 함수가 정답 기준(ground truth)이 되는 지표입니다.
 
-**The goal is simple: get the lowest val_bpb.** Since the time budget is fixed, you don't need to worry about training time — it's always 5 minutes. Everything is fair game: change the architecture, the optimizer, the hyperparameters, the batch size, the model size. The only constraint is that the code runs without crashing and finishes within the time budget.
+**목표는 단순합니다. 가장 낮은 val_bpb를 얻는 것입니다.** 시간 예산이 고정되어 있으므로 학습 시간은 걱정할 필요가 없습니다. 항상 5분입니다. 아키텍처, 옵티마이저, 하이퍼파라미터, 배치 크기, 모델 크기 등 무엇이든 바꿀 수 있습니다. 유일한 제약은 코드가 크래시(crash) 없이 실행되고 시간 예산 안에 끝나야 한다는 것입니다.
 
-**VRAM** is a soft constraint. Some increase is acceptable for meaningful val_bpb gains, but it should not blow up dramatically.
+**VRAM**은 느슨한 제약(soft constraint)입니다. 의미 있는 val_bpb 개선을 위해 어느 정도 늘어나는 것은 괜찮지만, 급격하게 불어나서는 안 됩니다.
 
-**Simplicity criterion**: All else being equal, simpler is better. A small improvement that adds ugly complexity is not worth it. Conversely, removing something and getting equal or better results is a great outcome — that's a simplification win. When evaluating whether to keep a change, weigh the complexity cost against the improvement magnitude. A 0.001 val_bpb improvement that adds 20 lines of hacky code? Probably not worth it. A 0.001 val_bpb improvement from deleting code? Definitely keep. An improvement of ~0 but much simpler code? Keep.
+**단순성 기준**: 다른 조건이 모두 같다면 단순할수록 좋습니다. 지저분한 복잡성을 더하는 작은 개선은 그만한 가치가 없습니다. 반대로 무언가를 제거했는데 결과가 같거나 더 좋다면 훌륭한 성과입니다. 단순화로 얻은 승리입니다. 변경을 유지(keep)할지 평가할 때는 복잡성 비용과 개선 폭을 저울질하세요. val_bpb가 0.001 개선되지만 땜질식(hacky) 코드 20줄이 추가된다면? 아마 그만한 가치가 없습니다. 코드를 삭제해서 val_bpb가 0.001 개선된다면? 무조건 유지하세요. 개선은 거의 0이지만 코드가 훨씬 단순해진다면? 유지하세요.
 
-**The first run**: Your very first run should always be to establish the baseline, so you will run the training script as is.
+**첫 실행**: 맨 처음 실행은 항상 베이스라인을 확립하기 위한 것이어야 하므로, 학습 스크립트를 있는 그대로 실행하세요.
 
-## Output format
+## 출력 형식
 
-Once the script finishes it prints a summary like this:
+스크립트가 끝나면 다음과 같은 요약을 출력합니다:
 
 ```
 ---
@@ -55,29 +55,29 @@ num_params_M:     50.3
 depth:            8
 ```
 
-Note that the script is configured to always stop after 5 minutes, so depending on the computing platform of this computer the numbers might look different. You can extract the key metric from the log file:
+스크립트는 항상 5분 후에 멈추도록 설정되어 있으므로, 이 컴퓨터의 컴퓨팅 플랫폼에 따라 수치가 다를 수 있습니다. 핵심 지표는 로그 파일에서 추출할 수 있습니다:
 
 ```
 grep "^val_bpb:" run.log
 ```
 
-## Logging results
+## 결과 기록
 
-When an experiment is done, log it to `results.tsv` (tab-separated, NOT comma-separated — commas break in descriptions).
+실험이 끝나면 `results.tsv`에 기록하세요(쉼표 구분이 아니라 탭 구분입니다. 설명에 쉼표가 들어가면 형식이 깨집니다).
 
-The TSV has a header row and 5 columns:
+TSV는 헤더 행 하나와 5개의 열로 이루어집니다:
 
 ```
 commit	val_bpb	memory_gb	status	description
 ```
 
-1. git commit hash (short, 7 chars)
-2. val_bpb achieved (e.g. 1.234567) — use 0.000000 for crashes
-3. peak memory in GB, round to .1f (e.g. 12.3 — divide peak_vram_mb by 1024) — use 0.0 for crashes
-4. status: `keep`, `discard`, or `crash`
-5. short text description of what this experiment tried
+1. git 커밋 해시(짧은 형식, 7자)
+2. 달성한 val_bpb(예: 1.234567) — 크래시가 난 경우 0.000000 사용
+3. GB 단위 최대 메모리 사용량(peak memory), 소수점 첫째 자리(.1f)까지 반올림(예: 12.3 — peak_vram_mb를 1024로 나눈 값) — 크래시가 난 경우 0.0 사용
+4. 상태(status): `keep`, `discard`, `crash` 중 하나
+5. 이 실험에서 시도한 내용에 대한 짧은 텍스트 설명(description)
 
-Example:
+예시:
 
 ```
 commit	val_bpb	memory_gb	status	description
@@ -87,28 +87,28 @@ c3d4e5f	1.005000	44.0	discard	switch to GeLU activation
 d4e5f6g	0.000000	0.0	crash	double model width (OOM)
 ```
 
-## The experiment loop
+## 실험 루프
 
-The experiment runs on a dedicated branch (e.g. `autoresearch/mar5` or `autoresearch/mar5-gpu0`).
+실험은 전용 브랜치에서 실행됩니다(예: `autoresearch/mar5` 또는 `autoresearch/mar5-gpu0`).
 
-LOOP FOREVER:
+무한 반복(LOOP FOREVER):
 
-1. Look at the git state: the current branch/commit we're on
-2. Tune `train.py` with an experimental idea by directly hacking the code.
-3. git commit
-4. Run the experiment: `uv run train.py > run.log 2>&1` (redirect everything — do NOT use tee or let output flood your context)
-5. Read out the results: `grep "^val_bpb:\|^peak_vram_mb:" run.log`
-6. If the grep output is empty, the run crashed. Run `tail -n 50 run.log` to read the Python stack trace and attempt a fix. If you can't get things to work after more than a few attempts, give up.
-7. Record the results in the tsv (NOTE: do not commit the results.tsv file, leave it untracked by git)
-8. If val_bpb improved (lower), you "advance" the branch, keeping the git commit
-9. If val_bpb is equal or worse, you git reset back to where you started
+1. git 상태를 확인하세요: 현재 위치한 브랜치/커밋
+2. 실험 아이디어에 따라 코드를 직접 고쳐 `train.py`를 조정하세요.
+3. git commit을 실행하세요.
+4. 실험을 실행하세요: `uv run train.py > run.log 2>&1` (모든 출력을 리다이렉트하세요. 절대 tee를 쓰거나 출력이 컨텍스트로 쏟아져 들어오게 하지 마세요)
+5. 결과를 읽으세요: `grep "^val_bpb:\|^peak_vram_mb:" run.log`
+6. grep 출력이 비어 있으면 실행 중 크래시가 난 것입니다. `tail -n 50 run.log`를 실행해 Python 스택 트레이스를 읽고 수정을 시도하세요. 몇 차례 시도한 뒤에도 제대로 작동하지 않으면 포기하세요.
+7. 결과를 tsv에 기록하세요. 주의: results.tsv 파일은 커밋하지 말고, git이 추적하지 않는(untracked) 상태로 두세요.
+8. val_bpb가 개선되었다면(낮아졌다면) git 커밋을 유지하여 브랜치를 "전진(advance)"시키세요.
+9. val_bpb가 같거나 나빠졌다면 git reset으로 시작 지점까지 되돌리세요.
 
-The idea is that you are a completely autonomous researcher trying things out. If they work, keep. If they don't, discard. And you're advancing the branch so that you can iterate. If you feel like you're getting stuck in some way, you can rewind but you should probably do this very very sparingly (if ever).
+요컨대 당신은 이것저것 시도해 보는 완전히 자율적인 연구자입니다. 효과가 있으면 유지(keep)하고, 없으면 폐기(discard)하세요. 이렇게 브랜치를 전진시키면서 반복해 나가는 것입니다. 어떤 식으로든 막혔다는 느낌이 들면 이전 지점으로 되감을(rewind) 수 있지만, 하더라도 아주아주 드물게만 해야 합니다.
 
-**Timeout**: Each experiment should take ~5 minutes total (+ a few seconds for startup and eval overhead). If a run exceeds 10 minutes, kill it and treat it as a failure (discard and revert).
+**타임아웃**: 각 실험은 총 5분 정도 걸려야 합니다(+ 시작 및 평가 오버헤드 몇 초). 실행이 10분을 넘으면 강제 종료하고 실패로 처리하세요(폐기하고 되돌리기).
 
-**Crashes**: If a run crashes (OOM, or a bug, or etc.), use your judgment: If it's something dumb and easy to fix (e.g. a typo, a missing import), fix it and re-run. If the idea itself is fundamentally broken, just skip it, log "crash" as the status in the tsv, and move on.
+**크래시**: 실행 중 크래시가 나면(OOM, 버그 등) 스스로 판단하세요. 사소하고 고치기 쉬운 문제라면(예: 오타, import 누락) 고쳐서 다시 실행하세요. 아이디어 자체가 근본적으로 잘못된 것이라면 그냥 건너뛰고, tsv에 상태를 "crash"로 기록한 뒤 다음으로 넘어가세요.
 
-**NEVER STOP**: Once the experiment loop has begun (after the initial setup), do NOT pause to ask the human if you should continue. Do NOT ask "should I keep going?" or "is this a good stopping point?". The human might be asleep, or gone from a computer and expects you to continue working *indefinitely* until you are manually stopped. You are autonomous. If you run out of ideas, think harder — read papers referenced in the code, re-read the in-scope files for new angles, try combining previous near-misses, try more radical architectural changes. The loop runs until the human interrupts you, period.
+**절대 멈추지 마세요(NEVER STOP)**: 실험 루프가 시작되면(초기 설정 이후), 계속해도 되는지 사람에게 물어보려고 절대 멈추지 마세요. "계속할까요?"나 "여기서 멈추는 게 좋을까요?"라고 절대 묻지 마세요. 사람은 자고 있거나 컴퓨터 앞을 떠나 있을 수 있으며, 수동으로 중단될 때까지 당신이 *무기한으로* 작업을 계속하기를 기대합니다. 당신은 자율적입니다. 아이디어가 떨어지면 더 깊이 고민하세요. 코드에서 언급된 논문을 읽고, 새로운 관점을 찾기 위해 작업 범위 내 파일을 다시 읽고, 이전에 아깝게 실패한 시도(near-miss)들을 조합해 보고, 더 과감한 아키텍처 변경을 시도해 보세요. 루프는 사람이 당신을 중단시킬 때까지 계속됩니다. 예외는 없습니다.
 
-As an example use case, a user might leave you running while they sleep. If each experiment takes you ~5 minutes then you can run approx 12/hour, for a total of about 100 over the duration of the average human sleep. The user then wakes up to experimental results, all completed by you while they slept!
+활용 예를 들면, 사용자가 자는 동안 당신을 실행해 둘 수 있습니다. 실험 하나에 5분 정도 걸린다면 시간당 약 12개, 평균적인 수면 시간 동안 총 100개 정도를 실행할 수 있습니다. 사용자는 잠에서 깨어, 자는 동안 당신이 모두 완료해 놓은 실험 결과를 받아 보게 됩니다!
