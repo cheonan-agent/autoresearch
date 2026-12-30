@@ -75,7 +75,7 @@ commit	val_bpb	memory_gb	status	description
 2. 달성한 val_bpb(예: 1.234567) — 크래시가 난 경우 0.000000 사용
 3. GB 단위 최대 메모리 사용량(peak memory), 소수점 첫째 자리(.1f)까지 반올림(예: 12.3 — peak_vram_mb를 1024로 나눈 값) — 크래시가 난 경우 0.0 사용
 4. 상태(status): `keep`, `discard`, `crash` 중 하나
-5. 이 실험에서 시도한 내용에 대한 짧은 텍스트 설명(description)
+5. 이 실험에서 시도한 내용에 대한 짧은 텍스트 설명(description) — 영어로 작성하세요
 
 예시:
 
